@@ -10,9 +10,12 @@ import UIKit
 
 /// 依據內容大小自動調整 CollectionView Size
 open class BRAutoSizingCollectionView: UICollectionView {
+    
+    private var lastContentSize: CGSize = .zero
+    
+    
     public override var intrinsicContentSize: CGSize {
-        layoutIfNeeded()
-        let height = contentSize.height + contentInset.top + contentInset.bottom
+        let height = collectionViewLayout.collectionViewContentSize.height + contentInset.top + contentInset.bottom
         return CGSize(width: UIView.noIntrinsicMetric, height: height)
     }
 
@@ -23,6 +26,12 @@ open class BRAutoSizingCollectionView: UICollectionView {
 
     public override func layoutSubviews() {
         super.layoutSubviews()
+        
+        guard contentSize != lastContentSize else {
+            return
+        }
+        lastContentSize = contentSize
         invalidateIntrinsicContentSize()
     }
+    
 }
