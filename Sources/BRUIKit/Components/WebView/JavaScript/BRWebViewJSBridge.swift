@@ -86,6 +86,38 @@ open class BRWebViewJSBridge: NSObject, WKScriptMessageHandler {
     // MARK: - UserScript
     
     
+    public static func blockMediaCaptureScript() -> WKUserScript {
+        let source = """
+        (function () {
+            var deny = function () {
+                return Promise.reject(new DOMException('Permission denied', 'NotAllowedError'));
+            };
+            var lock = function (target, name, value) {
+                try {
+                    Object.defineProperty(target, name, { value: value, writable: false, configurable: false });
+                } catch (e) {}
+            };
+            if (window.MediaDevices && MediaDevices.prototype) {
+                lock(MediaDevices.prototype, 'getUserMedia', deny);
+                lock(MediaDevices.prototype, 'getDisplayMedia', deny);
+            }
+            if (navigator.mediaDevices) {
+                lock(navigator.mediaDevices, 'getUserMedia', deny);
+                lock(navigator.mediaDevices, 'getDisplayMedia', deny);
+            }
+            ['getUserMedia', 'webkitGetUserMedia', 'mozGetUserMedia'].forEach(function (name) {
+                if (name in navigator) {
+                    lock(navigator, name, function (constraints, success, failure) {
+                        if (failure) { failure(new Error('Permission denied')); }
+                    });
+                }
+            });
+        })();
+        """
+        return WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+    }
+    
+    
     /// 添加 javaScript 到網頁中
     ///
     /// - injectionTime

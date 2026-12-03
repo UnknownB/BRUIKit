@@ -15,6 +15,14 @@ import BRFoundation
 public extension BRWrapper where Base: BRWebView {
     
         
+    /// 阻擋網頁取用相機與麥克風
+    @discardableResult
+    func blockMediaCapture() -> Base {
+        base.configuration.userContentController.addUserScript(BRWebViewJSBridge.blockMediaCaptureScript())
+        return base
+    }
+    
+    
     /// 添加到黑名單
     @discardableResult
     func addBlacklistedURL(_ urlString: String) -> Base {
