@@ -118,7 +118,7 @@ public final class BRCollectionIOS13Adapter: UICollectionViewDiffableDataSource<
             
             let footerType = section.footer.collViewType
             let footerID = section.footer.collReuseIdentifier
-            collectionView.register(footerType, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: footerID)
+            collectionView.register(footerType, forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: footerID)
         }
     }
     

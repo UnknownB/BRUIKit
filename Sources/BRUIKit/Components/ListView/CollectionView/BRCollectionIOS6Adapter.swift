@@ -141,7 +141,7 @@ public final class BRCollectionIOS6Adapter: NSObject, UICollectionViewDataSource
             
             let footerType = section.footer.collViewType
             let footerID = section.footer.collReuseIdentifier
-            collectionView.register(footerType, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: footerID)
+            collectionView.register(footerType, forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: footerID)
         }
     }
     
