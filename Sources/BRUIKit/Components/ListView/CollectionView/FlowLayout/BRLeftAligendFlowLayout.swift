@@ -12,9 +12,12 @@ import UIKit
 open class BRLeftAlignedFlowLayout: UICollectionViewFlowLayout {
     
     open override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
-        guard let attributes = super.layoutAttributesForElements(in: rect) else {
+        guard let superAttributes = super.layoutAttributesForElements(in: rect) else {
             return nil
         }
+        
+        let attributes = superAttributes.map { $0.copy() as! UICollectionViewLayoutAttributes }
+        
         var leftMargin = sectionInset.left
         var maxY: CGFloat = -1
 
@@ -27,6 +30,21 @@ open class BRLeftAlignedFlowLayout: UICollectionViewFlowLayout {
             maxY = max(layoutAttribute.frame.maxY , maxY)
         }
         return attributes
+    }
+    
+    
+    open override func layoutAttributesForItem(at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
+        guard let superAttribute = super.layoutAttributesForItem(at: indexPath) else {
+            return nil
+        }
+        
+        let lineRect = CGRect(x: 0,
+                              y: superAttribute.frame.minY,
+                              width: collectionView?.bounds.width ?? superAttribute.frame.width,
+                              height: superAttribute.frame.height
+        )
+        
+        return layoutAttributesForElements(in: lineRect)?.first { $0.indexPath == indexPath } ?? superAttribute
     }
     
 }
