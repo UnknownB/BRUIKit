@@ -53,9 +53,24 @@ public final class BRCollectionIOS6Adapter: NSObject, UICollectionViewDataSource
     public var didScrollViewDidEndDragging: ((UIScrollView, Bool) -> Void)?
 
     
+    /// 等待 collectionView 取得寬度後才套用的清單
+    private var pendingUpdate: (list: BRList, animated: Bool)?
+    
+    
+    private var boundsObservation: NSKeyValueObservation?
+    
+    
     /// 更新清單
     public func update(list newList: BRList, animated: Bool = true) {
         registerAll(in: newList)
+        
+        guard collectionView.bounds.width > 0 else {
+            pendingUpdate = (newList, animated)
+            observeCollectionViewBounds()
+            collectionView.setNeedsLayout()
+            return
+        }
+        pendingUpdate = nil
         
         guard animated, !self.list.sections.isEmpty else {
             self.list = newList
@@ -112,6 +127,29 @@ public final class BRCollectionIOS6Adapter: NSObject, UICollectionViewDataSource
                 }
             }
         }, completion: nil)
+    }
+    
+    
+    /// 套用等待中的清單
+    public func applyPendingUpdate() {
+        guard let pendingUpdate, collectionView.bounds.width > 0 else {
+            return
+        }
+        self.pendingUpdate = nil
+        boundsObservation = nil
+        update(list: pendingUpdate.list, animated: pendingUpdate.animated)
+    }
+    
+    
+    private func observeCollectionViewBounds() {
+        guard boundsObservation == nil else {
+            return
+        }
+        boundsObservation = collectionView.observe(\.bounds) { _, _ in
+            Task { @MainActor [weak self] in
+                self?.applyPendingUpdate()
+            }
+        }
     }
 
     

@@ -37,6 +37,12 @@ public class BRCollectionView: UIView {
     }
     
     
+    public override func layoutSubviews() {
+        super.layoutSubviews()
+        adapter.applyPendingUpdate()
+    }
+    
+    
     private func setupLayout() {
         self.addSubview(collectionView)
         

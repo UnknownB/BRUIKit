@@ -24,5 +24,6 @@ public protocol BRCollectionAdapterProtocol {
     var didScrollViewDidEndDragging: ((UIScrollView, Bool) -> Void)? { get set }
 
     func update(list: BRList, animated: Bool)
+    func applyPendingUpdate()
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath)
 }

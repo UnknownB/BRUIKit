@@ -54,10 +54,25 @@ public final class BRCollectionIOS13Adapter: UICollectionViewDiffableDataSource<
     public var didScrollViewDidEndDragging: ((UIScrollView, Bool) -> Void)?
     
     
+    /// 等待 collectionView 取得寬度後才套用的清單
+    private var pendingUpdate: (list: BRList, animated: Bool)?
+    
+    
+    private var boundsObservation: NSKeyValueObservation?
+    
+    
     /// 更新清單
     public func update(list: BRList, animated: Bool = true) {
         registerAll(in: list)
         self.list = list
+        
+        guard collectionView.bounds.width > 0 else {
+            pendingUpdate = (list, animated)
+            observeCollectionViewBounds()
+            collectionView.setNeedsLayout()
+            return
+        }
+        pendingUpdate = nil
         
         var snapshot = NSDiffableDataSourceSnapshot<BRSection, BRRow>()
         for section in list.sections {
@@ -65,6 +80,29 @@ public final class BRCollectionIOS13Adapter: UICollectionViewDiffableDataSource<
             snapshot.appendItems(section.rows, toSection: section)
         }
         apply(snapshot, animatingDifferences: animated)
+    }
+    
+    
+    /// 套用等待中的清單
+    public func applyPendingUpdate() {
+        guard let pendingUpdate, collectionView.bounds.width > 0 else {
+            return
+        }
+        self.pendingUpdate = nil
+        boundsObservation = nil
+        update(list: pendingUpdate.list, animated: pendingUpdate.animated)
+    }
+    
+    
+    private func observeCollectionViewBounds() {
+        guard boundsObservation == nil else {
+            return
+        }
+        boundsObservation = collectionView.observe(\.bounds) { _, _ in
+            Task { @MainActor [weak self] in
+                self?.applyPendingUpdate()
+            }
+        }
     }
     
     

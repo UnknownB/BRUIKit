@@ -32,19 +32,4 @@ open class BRLeftAlignedFlowLayout: UICollectionViewFlowLayout {
         return attributes
     }
     
-    
-    open override func layoutAttributesForItem(at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
-        guard let superAttribute = super.layoutAttributesForItem(at: indexPath) else {
-            return nil
-        }
-        
-        let lineRect = CGRect(x: 0,
-                              y: superAttribute.frame.minY,
-                              width: collectionView?.bounds.width ?? superAttribute.frame.width,
-                              height: superAttribute.frame.height
-        )
-        
-        return layoutAttributesForElements(in: lineRect)?.first { $0.indexPath == indexPath } ?? superAttribute
-    }
-    
 }

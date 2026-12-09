@@ -102,6 +102,11 @@ open class BRCollectionAdapter: NSObject, BRCollectionAdapterProtocol {
     }
     
     
+    public func applyPendingUpdate() {
+        adapter.applyPendingUpdate()
+    }
+    
+    
     public func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         adapter.collectionView(collectionView, didSelectItemAt: indexPath)
     }
